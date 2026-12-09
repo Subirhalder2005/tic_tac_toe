@@ -5,22 +5,23 @@ let msgContainer = document.querySelector(".msg-container");
 let msg = document.querySelector("#msg");
 
 let turnMsg = document.querySelector("#turn-msg");
+const game = document.querySelector(".game");
 const winningLine = document.querySelector("#winning-line");
 
 let turnO = true; //playerX, playerO
 let count = 0; //To Track Draw
 
 const winPatterns = [
-    [0,1,2,"h1"],
-    [3,4,5,"h2"],
-    [6,7,8,"h3"],
+    [0,1,2],
+    [3,4,5],
+    [6,7,8],
 
-    [0,3,6,"v1"],
-    [1,4,7,"v2"],
-    [2,5,8,"v3"],
+    [0,3,6],
+    [1,4,7],
+    [2,5,8],
 
-    [0,4,8,"d1"],
-    [2,4,6,"d2"]
+    [0,4,8],
+    [2,4,6]
 ];
 
 const resetGame = () => {
@@ -29,6 +30,7 @@ const resetGame = () => {
   enableBoxes();
   msgContainer.classList.add("hide");
   turnMsg.innerText = "O's turn";
+  winningLine.style.display = "none";
 };
 
 boxes.forEach((box) => {
@@ -83,65 +85,22 @@ const showWinner = (winner) => {
 };
 
 const drawWinningLine = (pattern) => {
+  winningLine.style.display = "block";
 
-    switch(pattern){
+  const firstBox = boxes[pattern[0]].getBoundingClientRect();
+  const lastBox = boxes[pattern[2]].getBoundingClientRect();
+  const gameRect = game.getBoundingClientRect();
+  const startX = firstBox.left + firstBox.width / 2 - gameRect.left;
+  const startY = firstBox.top + firstBox.height / 2 - gameRect.top;
+  const endX = lastBox.left + lastBox.width / 2 - gameRect.left;
+  const endY = lastBox.top + lastBox.height / 2 - gameRect.top;
+  const length = Math.hypot(endX - startX, endY - startY);
+  const angle = Math.atan2(endY - startY, endX - startX) * (180 / Math.PI);
 
-        case "h1":
-            winningLine.style.width = "300px";
-            winningLine.style.top = "50px";
-            winningLine.style.left = "10px";
-            winningLine.style.transform = "rotate(0deg)";
-            break;
-
-        case "h2":
-            winningLine.style.width = "300px";
-            winningLine.style.top = "150px";
-            winningLine.style.left = "10px";
-            winningLine.style.transform = "rotate(0deg)";
-            break;
-
-        case "h3":
-            winningLine.style.width = "300px";
-            winningLine.style.top = "250px";
-            winningLine.style.left = "10px";
-            winningLine.style.transform = "rotate(0deg)";
-            break;
-
-        case "v1":
-            winningLine.style.width = "300px";
-            winningLine.style.top = "0px";
-            winningLine.style.left = "55px";
-            winningLine.style.transform = "rotate(90deg)";
-            break;
-
-        case "v2":
-            winningLine.style.width = "300px";
-            winningLine.style.top = "0px";
-            winningLine.style.left = "155px";
-            winningLine.style.transform = "rotate(90deg)";
-            break;
-
-        case "v3":
-            winningLine.style.width = "300px";
-            winningLine.style.top = "0px";
-            winningLine.style.left = "255px";
-            winningLine.style.transform = "rotate(90deg)";
-            break;
-
-        case "d1":
-            winningLine.style.width = "420px";
-            winningLine.style.top = "0px";
-            winningLine.style.left = "20px";
-            winningLine.style.transform = "rotate(45deg)";
-            break;
-
-        case "d2":
-            winningLine.style.width = "420px";
-            winningLine.style.top = "300px";
-            winningLine.style.left = "10px";
-            winningLine.style.transform = "rotate(-45deg)";
-            break;
-    }
+  winningLine.style.left = `${startX}px`;
+  winningLine.style.top = `${startY - winningLine.offsetHeight / 2}px`;
+  winningLine.style.width = `${length}px`;
+  winningLine.style.transform = `rotate(${angle}deg)`;
 };
 
 const checkWinner = () => {
@@ -152,7 +111,7 @@ const checkWinner = () => {
 
     if (pos1Val != "" && pos2Val != "" && pos3Val != "") {
       if (pos1Val === pos2Val && pos2Val === pos3Val) {
-        drawWinningLine(pattern[3]);
+        drawWinningLine(pattern);
         showWinner(pos1Val);
         return true;
       }
